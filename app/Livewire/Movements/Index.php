@@ -2,10 +2,9 @@
 
 namespace App\Livewire\Movements;
 
-use App\Models\Product;
+use App\Livewire\Concerns\StockForm;
 use App\Models\StockMovement;
-use App\Services\StockService;
-use Illuminate\Validation\ValidationException;
+use App\Models\Warehouse;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -13,56 +12,64 @@ use Livewire\WithPagination;
 #[Layout('layouts.app')]
 class Index extends Component
 {
-    use WithPagination;
-
-    public ?int $product_id = null;
+    use StockForm, WithPagination;
 
     public string $type = 'in';
 
-    public string $quantity = '1';
-
     public string $reference = '';
 
-    public string $notes = '';
+    // Filters
+    public string $f_warehouse = '';
 
-    protected function rules(): array
+    public string $f_type = '';
+
+    public string $f_reason = '';
+
+    public string $f_search = '';
+
+    public function mount(): void
     {
-        return [
-            'product_id' => 'required|exists:products,id',
-            'type' => 'required|in:in,out',
-            'quantity' => 'required|integer|min:1',
-            'reference' => 'nullable|string|max:100',
-            'notes' => 'nullable|string|max:255',
-        ];
+        abort_unless(auth()->user()->can('stock.view'), 403);
+        $this->initStockForm();
     }
 
-    public function save(StockService $stock): void
+    public function updating($name): void
     {
-        $data = $this->validate();
-
-        try {
-            $stock->move(
-                Product::findOrFail($data['product_id']),
-                auth()->user(),
-                $data['type'],
-                (int) $data['quantity'],
-                $data['reference'] ?: null,
-                $data['notes'] ?: null,
-            );
-        } catch (ValidationException $e) {
-            throw $e;
+        if (str_starts_with($name, 'f_')) {
+            $this->resetPage();
         }
+    }
 
-        $this->reset(['product_id', 'type', 'quantity', 'reference', 'notes']);
-        $this->quantity = '1';
-        session()->flash('status', 'Stock movement recorded.');
+    public function save(): void
+    {
+        abort_unless(auth()->user()->can('stock.move'), 403);
+
+        $this->validate(['type' => 'required|in:in,out', 'reference' => 'nullable|string|max:100']);
+        $this->postMovement($this->type, 'manual', $this->reference ?: null);
+
+        if ($this->getErrorBag()->isEmpty()) {
+            $this->reference = '';
+            session()->flash('status', __('Stock movement recorded.'));
+        }
     }
 
     public function render()
     {
-        return view('livewire.movements.index', [
-            'movements' => StockMovement::with(['product', 'user'])->latest()->paginate(15),
-            'products' => Product::where('is_active', true)->orderBy('name')->get(['id', 'name', 'sku', 'stock', 'unit']),
+        $movements = StockMovement::with(['product', 'user', 'warehouse', 'batch', 'location'])
+            ->when($this->f_warehouse !== '', fn ($q) => $q->where('warehouse_id', $this->f_warehouse))
+            ->when($this->f_type !== '', fn ($q) => $q->where('type', $this->f_type))
+            ->when($this->f_reason !== '', fn ($q) => $q->where('reason', $this->f_reason))
+            ->when($this->f_search !== '', fn ($q) => $q->where(fn ($q) => $q
+                ->where('reference', 'like', "%{$this->f_search}%")
+                ->orWhereHas('product', fn ($p) => $p->search($this->f_search))))
+            ->latest()->latest('id')
+            ->paginate(15);
+
+        return view('livewire.movements.index', $this->stockFormData() + [
+            'movements' => $movements,
+            'reasons' => StockMovement::REASONS,
+            'canMove' => auth()->user()->can('stock.move'),
+            'allWarehouses' => Warehouse::orderBy('name')->get(['id', 'name']),
         ]);
     }
 }
