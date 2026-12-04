@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Products;
 
+use App\Models\Category;
 use App\Models\Product;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -16,6 +17,13 @@ class Index extends Component
 
     public bool $lowStockOnly = false;
 
+    public string $category = '';
+
+    public function mount(): void
+    {
+        abort_unless(auth()->user()->can('catalog.view'), 403);
+    }
+
     public function updatingSearch(): void
     {
         $this->resetPage();
@@ -23,22 +31,32 @@ class Index extends Component
 
     public function delete(Product $product): void
     {
+        abort_unless(auth()->user()->can('catalog.manage'), 403);
+
+        if ($product->movements()->exists()) {
+            $product->update(['is_active' => false]);
+            session()->flash('status', __('This product has stock history, so it was deactivated instead of deleted.'));
+
+            return;
+        }
+
         $product->delete();
-        session()->flash('status', 'Product deleted.');
+        session()->flash('status', __('Product deleted.'));
     }
 
     public function render()
     {
         $products = Product::query()
-            ->with(['category', 'supplier'])
-            ->when($this->search !== '', function ($q) {
-                $q->where('name', 'like', '%'.$this->search.'%')
-                    ->orWhere('sku', 'like', '%'.$this->search.'%');
-            })
+            ->with(['category', 'supplier', 'unitOfMeasure'])
+            ->search($this->search)
             ->when($this->lowStockOnly, fn ($q) => $q->lowStock())
+            ->when($this->category !== '', fn ($q) => $q->where('category_id', $this->category))
             ->orderBy('name')
             ->paginate(10);
 
-        return view('livewire.products.index', ['products' => $products]);
+        return view('livewire.products.index', [
+            'products' => $products,
+            'categories' => Category::orderBy('name')->get(['id', 'name']),
+        ]);
     }
 }
