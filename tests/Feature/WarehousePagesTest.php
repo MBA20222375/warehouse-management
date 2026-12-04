@@ -23,7 +23,7 @@ class WarehousePagesTest extends TestCase
 
     public function test_staff_can_view_main_pages_but_not_users_page(): void
     {
-        $staff = User::factory()->create(['role' => 'staff']);
+        $staff = User::factory()->create(['role' => 'storekeeper']);
 
         foreach (['/dashboard', '/products', '/categories', '/suppliers', '/movements'] as $url) {
             $this->actingAs($staff)->get($url)->assertOk();
@@ -56,7 +56,7 @@ class WarehousePagesTest extends TestCase
     public function test_admin_can_change_a_users_role_but_not_demote_self(): void
     {
         $admin = User::factory()->create(['role' => 'admin']);
-        $staff = User::factory()->create(['role' => 'staff']);
+        $staff = User::factory()->create(['role' => 'storekeeper']);
 
         $this->actingAs($admin);
         Livewire::test(\App\Livewire\Users\Index::class)
@@ -64,7 +64,7 @@ class WarehousePagesTest extends TestCase
         $this->assertSame('admin', $staff->fresh()->role);
 
         Livewire::test(\App\Livewire\Users\Index::class)
-            ->call('setRole', $admin, 'staff');
+            ->call('setRole', $admin, 'storekeeper');
         $this->assertSame('admin', $admin->fresh()->role);
     }
 }
