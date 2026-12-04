@@ -1,35 +1,69 @@
 # Warehouse Manager
 
-A full-stack warehouse (inventory) management system built with **Laravel 13** and **Livewire 4**, styled with Tailwind CSS.
+A full warehouse management system (WMS) built with **Laravel 13**, **Livewire 3** and Tailwind CSS. English and Arabic (RTL), role-based access, REST API.
 
 ## Features
 
-- **Dashboard** - product counts, total stock value, units in/out over the last 30 days, low-stock alerts and recent movements at a glance.
-- **Products** - full CRUD with SKU, category, supplier, unit, cost, sale price, live search and a "low stock only" filter.
-- **Categories & Suppliers** - inline create/edit/delete, with product counts per category/supplier.
-- **Stock movements** - record stock in/out with reference and notes; every movement stores the resulting stock level (`stock_after`) for a full audit trail.
-- **Low-stock alerts** - products at or below their reorder level are highlighted everywhere (dashboard card, dashboard list, red badge + row highlight in the products table).
-- **Authentication & roles** - Laravel Breeze auth with two roles: `admin` and `staff`. Only admins can open the Users page and change roles; admins cannot demote themselves.
-- **Safety rules** - outgoing movements that exceed available stock are rejected inside a database transaction with a row lock, so the stock column can never go negative. Categories that still have products cannot be deleted.
-- **Seed data** - demo admin/staff users, 5 categories, 3 suppliers, 10 products and realistic movement history.
-- **Tests** - 33 feature/unit tests covering the stock service, low-stock scope, page access per role, product search and role management.
+- **Multiple warehouses and bins** - stock is tracked per warehouse, bin, batch.
+- **Products** - SKU, barcode, category, supplier, unit of measure, cost/price, reorder level and quantity, batch and expiry tracking flags.
+- **Units of measure**, categories, suppliers, customers (master data CRUD).
+- **Stock movements** - in/out with FEFO batch picking, stock-after audit trail, no negative stock (row locks inside transactions).
+- **Transfers** between warehouses/bins.
+- **Purchase orders** with partial receiving (batch, expiry and bin captured on receipt).
+- **Sales orders** with customers and dispatch.
+- **Adjustments** and **stocktake / cycle count** with variance posting.
+- **Barcode / SKU scan** page (works with any USB/Bluetooth scanner) and **label printing** (Code128).
+- **Reorder suggestions** based on reorder level/quantity and open purchase orders.
+- **Reports** - stock valuation, movement history, low stock, expiry; export **CSV** and **PDF** (Arabic-capable).
+- **Audit / activity log**, **in-app notifications** (low stock, expiring batches; daily `warehouse:check-expiry` scheduled command).
+- **Roles**: admin, manager, storekeeper, viewer (matrix below).
+- **REST API** `/api/v1` with Sanctum token auth (tokens can be created on the *API tokens* page).
+- **Arabic and English** UI with RTL layout, switchable from the top bar.
 
 ## Screenshots
 
-| Dashboard | Products |
+| Dashboard | Dashboard (Arabic, RTL) |
 |---|---|
-| ![Dashboard](docs/screenshots/dashboard.png) | ![Products](docs/screenshots/products.png) |
+| ![](docs/screenshots/dashboard.png) | ![](docs/screenshots/arabic-dashboard.png) |
 
-| Movements | Users (admin) |
+| Products | Product detail |
 |---|---|
-| ![Movements](docs/screenshots/movements.png) | ![Users](docs/screenshots/users.png) |
+| ![](docs/screenshots/products.png) | ![](docs/screenshots/product-detail.png) |
 
-## Tech stack
+| Purchase order | Sales order |
+|---|---|
+| ![](docs/screenshots/purchase-order.png) | ![](docs/screenshots/sales-order.png) |
 
-- Laravel 13 (PHP 8.4)
-- Livewire 4 + Laravel Breeze (Blade)
-- Tailwind CSS 4, Vite
-- SQLite by default (works with MySQL/PostgreSQL via `.env`)
+| Transfers | Stocktake |
+|---|---|
+| ![](docs/screenshots/transfers.png) | ![](docs/screenshots/stocktake.png) |
+
+| Movements | Reorder suggestions |
+|---|---|
+| ![](docs/screenshots/movements.png) | ![](docs/screenshots/reorder.png) |
+
+| Valuation report | Expiry report |
+|---|---|
+| ![](docs/screenshots/report-valuation.png) | ![](docs/screenshots/report-expiry.png) |
+
+| Labels | Scan |
+|---|---|
+| ![](docs/screenshots/labels.png) | ![](docs/screenshots/scan.png) |
+
+| Activity log | Users | Arabic PO |
+|---|---|---|
+| ![](docs/screenshots/activity.png) | ![](docs/screenshots/users.png) | ![](docs/screenshots/arabic-purchase-order.png) |
+
+## Roles
+
+Defined in `app/Support/Permissions.php` (enforced with a `Gate::before` hook).
+
+| Role | Can do |
+|---|---|
+| admin | everything, including users and master data deletion |
+| manager | catalog, orders, transfers, adjustments, stocktakes, reports, master data |
+| storekeeper | scan, movements, receiving, dispatch, transfers, stocktake counting |
+| viewer | read-only access and reports |
 
 ## Getting started
 
@@ -46,29 +80,36 @@ npm run build
 php artisan serve
 ```
 
-Open http://127.0.0.1:8000 and log in with a seeded account:
+Demo logins (password `password`): `admin@example.com`, `manager@example.com`, `storekeeper@example.com`, `viewer@example.com`.
 
-| Role  | Email             | Password |
-|-------|-------------------|----------|
-| Admin | admin@example.com | password |
-| Staff | staff@example.com | password |
+The seeder creates 3 warehouses with bins, units, 18 products with batches (including an expired lot), purchase and sales orders, a transfer, an adjustment, stocktakes and back-dated movements.
 
-## Running the tests
+Scheduler: run `php artisan schedule:work` (or a cron for `schedule:run`) so `warehouse:check-expiry` sends daily notifications.
+
+## REST API
+
+```bash
+TOKEN=$(curl -s -X POST localhost:8000/api/v1/login \
+  -H 'Accept: application/json' \
+  -d email=admin@example.com -d password=password -d device_name=cli | jq -r .token)
+curl -H "Authorization: Bearer $TOKEN" -H 'Accept: application/json' localhost:8000/api/v1/products/lookup/EL-001
+```
+
+| Method | Path |
+|---|---|
+| POST | `/api/v1/login`, `/api/v1/logout`; GET `/api/v1/me` |
+| GET/POST | `/api/v1/products`; GET/PUT/DELETE `/api/v1/products/{id}`; GET `/api/v1/products/lookup/{code}` |
+| GET | `/api/v1/stock`, `/api/v1/warehouses` |
+| GET/POST | `/api/v1/movements` |
+| POST | `/api/v1/transfers` |
+| GET | `/api/v1/purchase-orders`, `/api/v1/sales-orders` |
+| POST | `/api/v1/purchase-orders/{id}/receive`, `/api/v1/sales-orders/{id}/dispatch` |
+| GET | `/api/v1/reorder-suggestions`, `/api/v1/reports/{type}` |
+
+## Tests
 
 ```bash
 php artisan test
 ```
 
-## How stock is kept consistent
-
-Stock is only ever changed through `App\Services\StockService::move()`. It runs in a transaction, locks the product row, rejects insufficient-stock outs with a validation error, updates the product's `stock`, and writes a `stock_movements` row with the user, quantity and resulting level. UI screens never update `stock` directly, so the movements table is a reliable audit trail.
-
-## Project structure (app code)
-
-```
-app/
-├── Http/Middleware/EnsureUserHasRole.php   # role:admin middleware
-├── Livewire/                                # Dashboard + CRUD screens
-├── Models/                                  # Category, Supplier, Product, StockMovement
-└── Services/StockService.php                # transactional stock logic
-```
+58 tests cover the stock services, orders, transfers, stocktakes, permissions, exports, and the API.
