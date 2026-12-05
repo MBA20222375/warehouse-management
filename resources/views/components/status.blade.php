@@ -1,10 +1,13 @@
-@props(['value'])
+@props(['value', 'label' => null])
 @php
+$green = 'bg-emerald-50 text-emerald-700'; $amber = 'bg-amber-50 text-amber-700'; $red = 'bg-red-50 text-red-600'; $blue = 'bg-blue-50 text-blue-700'; $gray = 'bg-slate-100 text-slate-600'; $orange = 'bg-orange-50 text-orange-600'; $purple = 'bg-purple-50 text-purple-700';
 $colors = [
-    'draft' => 'bg-gray-100 text-gray-700', 'ordered' => 'bg-blue-100 text-blue-700', 'confirmed' => 'bg-blue-100 text-blue-700',
-    'partial' => 'bg-amber-100 text-amber-700', 'received' => 'bg-green-100 text-green-700', 'dispatched' => 'bg-green-100 text-green-700',
-    'completed' => 'bg-green-100 text-green-700', 'cancelled' => 'bg-red-100 text-red-700', 'open' => 'bg-amber-100 text-amber-700',
-    'in' => 'bg-green-100 text-green-700', 'out' => 'bg-orange-100 text-orange-700',
+    'draft' => $gray, 'ordered' => $blue, 'confirmed' => $blue, 'partial' => $amber, 'received' => $green, 'dispatched' => $green,
+    'completed' => $green, 'cancelled' => $red, 'open' => $amber, 'in' => $green, 'out' => $orange, 'active' => $green, 'inactive' => $red,
+    'pending' => $amber, 'processing' => $blue, 'paid' => $green, 'unpaid' => $red, 'refunded' => $purple, 'credited' => $purple, 'low' => $amber,
+    'in_stock' => $green, 'out_of_stock' => $red, 'sales' => $green, 'purchase' => $orange,
 ];
+$cls = $colors[$value] ?? $gray;
+$dot = in_array($value, ['active', 'inactive', 'completed', 'pending', 'processing', 'cancelled', 'paid', 'unpaid'], true);
 @endphp
-<span class="badge {{ $colors[$value] ?? 'bg-gray-100 text-gray-700' }}">{{ __(ucfirst($value)) }}</span>
+<span class="badge {{ $cls }}">@if ($dot)<i class="h-1.5 w-1.5 rounded-full bg-current"></i>@endif{{ $label ?? __(ucfirst(str_replace('_', ' ', $value))) }}</span>
