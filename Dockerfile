@@ -7,7 +7,7 @@ COPY public ./public
 COPY vite.config.js tailwind.config.js postcss.config.js ./
 RUN npm run build
 
-FROM php:8.3-cli
+FROM php:8.4-cli
 ADD https://github.com/mlocati/docker-php-extension-installer/releases/latest/download/install-php-extensions /usr/local/bin/
 RUN chmod +x /usr/local/bin/install-php-extensions \
     && install-php-extensions gd zip bcmath intl pdo_sqlite mbstring \
@@ -19,6 +19,6 @@ COPY . .
 RUN composer install --no-dev --optimize-autoloader --no-interaction --no-scripts
 COPY --from=assets /app/public/build ./public/build
 RUN chmod +x docker/start.sh
-ENV APP_ENV=production APP_DEBUG=false DB_CONNECTION=sqlite LOG_CHANNEL=stderr
+ENV COMPOSER_ALLOW_SUPERUSER=1 APP_ENV=production APP_DEBUG=false DB_CONNECTION=sqlite LOG_CHANNEL=stderr
 EXPOSE 8000
 CMD ["docker/start.sh"]
