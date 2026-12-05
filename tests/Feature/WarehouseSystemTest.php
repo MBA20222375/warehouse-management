@@ -295,9 +295,11 @@ class WarehouseSystemTest extends TestCase
         $this->seed(DatabaseSeeder::class);
         $admin = User::where('role', 'admin')->first();
 
+        $product = \App\Models\Product::whereHas('stockLevels')->orderBy('sku')->firstOrFail();
+
         $csv = $this->actingAs($admin)->get('/reports/valuation/export/csv');
         $csv->assertOk();
-        $this->assertStringContainsString('Wireless Mouse', $csv->streamedContent());
+        $this->assertStringContainsString($product->sku, $csv->streamedContent());
 
         foreach (['en', 'ar'] as $locale) {
             $admin->update(['locale' => $locale]);

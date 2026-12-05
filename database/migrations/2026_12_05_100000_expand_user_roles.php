@@ -11,7 +11,7 @@ return new class extends Migration
     {
         Schema::table('users', function (Blueprint $table) {
             $table->string('role')->default('storekeeper')->change();
-            $table->string('locale', 5)->default('en')->after('role');
+            $table->string('locale', 5)->default('ar')->after('role');
         });
 
         DB::table('users')->where('role', 'staff')->update(['role' => 'storekeeper']);
