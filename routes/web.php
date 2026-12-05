@@ -30,6 +30,11 @@ use App\Livewire\Stocktakes\Show as StocktakeShow;
 use App\Livewire\Tokens\Index as TokensIndex;
 use App\Livewire\Transfers\Index as TransfersIndex;
 use App\Livewire\Users\Index as UsersIndex;
+use App\Livewire\Notifications\Index as NotificationsIndex;
+use App\Livewire\Returns\Form as ReturnForm;
+use App\Livewire\Returns\Index as ReturnsIndex;
+use App\Livewire\Returns\Show as ReturnShow;
+use App\Livewire\Settings\Index as SettingsIndex;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'welcome');
@@ -74,6 +79,14 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('sales-orders/create', SoForm::class)->name('sales-orders.create');
     Route::get('sales-orders/{order}', SoShow::class)->whereNumber('order')->name('sales-orders.show');
     Route::get('sales-orders/{order}/edit', SoForm::class)->name('sales-orders.edit');
+
+    Route::get('returns', ReturnsIndex::class)->name('returns.index');
+    Route::get('returns/create', ReturnForm::class)->name('returns.create');
+    Route::get('returns/{return}', ReturnShow::class)->whereNumber('return')->name('returns.show');
+
+    Route::get('notifications', NotificationsIndex::class)->name('notifications.index');
+    Route::get('settings', SettingsIndex::class)->middleware('can:settings.manage')->name('settings.index');
+    Route::get('settings/backups/{file}', [\App\Http\Controllers\BackupController::class, 'download'])->middleware('can:settings.manage')->name('settings.backup.download');
 
     Route::get('reports', ReportsIndex::class)->name('reports.index');
     Route::get('reports/{type}', ReportShow::class)->name('reports.show');

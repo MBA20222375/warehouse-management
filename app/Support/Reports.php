@@ -22,6 +22,9 @@ class Reports
             'movements' => 'Movement history',
             'low-stock' => 'Low stock',
             'expiry' => 'Expiry',
+            'sales' => 'Sales summary',
+            'purchases' => 'Purchases summary',
+            'returns' => 'Returns summary',
         ];
     }
 
@@ -32,6 +35,9 @@ class Reports
             'movements' => 'Every stock in/out with date, reason, batch and user. Filter by date and warehouse.',
             'low-stock' => 'Products at or below their reorder level and how many are missing.',
             'expiry' => 'Batches in stock that are expired or expire soon.',
+            'sales' => 'Every sales order in the period with customer, status and total.',
+            'purchases' => 'Every purchase order in the period with supplier, status and total.',
+            'returns' => 'Sales and purchase returns in the period with settlement and total.',
         ];
     }
 
@@ -43,6 +49,9 @@ class Reports
             'movements' => self::movements($f),
             'low-stock' => self::lowStock($f),
             'expiry' => self::expiry($f),
+            'sales' => self::sales($f),
+            'purchases' => self::purchases($f),
+            'returns' => self::returns($f),
             default => abort(404),
         };
     }
@@ -134,6 +143,78 @@ class Reports
             'headings' => [__('SKU'), __('Product'), __('Batch'), __('Warehouse'), __('Quantity'), __('Expires'), __('Days left'), __('Status')],
             'rows' => $rows,
             'footer' => null,
+        ];
+    }
+
+    private static function range(array $f): array
+    {
+        return [
+            ($f['from'] ?? null) ? \Illuminate\Support\Carbon::parse($f['from'])->startOfDay() : now()->startOfYear(),
+            ($f['to'] ?? null) ? \Illuminate\Support\Carbon::parse($f['to'])->endOfDay() : now()->endOfDay(),
+        ];
+    }
+
+    private static function sales(array $f): array
+    {
+        [$from, $to] = self::range($f);
+        $orders = \App\Models\SalesOrder::with(['customer', 'items'])->whereBetween('created_at', [$from, $to])->latest()->limit(self::MAX_ROWS)->get();
+        $total = 0;
+        $rows = $orders->map(function ($o) use (&$total) {
+            if (in_array($o->status, ReportStats::SALES_STATUSES, true)) {
+                $total += $o->total();
+            }
+
+            return [$o->number, $o->created_at->format('Y-m-d'), $o->customer->name, __(ucfirst($o->status)), $o->items->count(), number_format($o->total(), 2)];
+        })->all();
+
+        return [
+            'title' => __('Sales summary'),
+            'headings' => [__('Number'), __('Date'), __('Customer'), __('Status'), __('Items'), __('Total')],
+            'rows' => $rows,
+            'footer' => [__('Total (excluding drafts and cancelled)'), '', '', '', '', number_format($total, 2)],
+        ];
+    }
+
+    private static function purchases(array $f): array
+    {
+        [$from, $to] = self::range($f);
+        $orders = \App\Models\PurchaseOrder::with(['supplier', 'items'])->whereBetween('created_at', [$from, $to])->latest()->limit(self::MAX_ROWS)->get();
+        $total = 0;
+        $rows = $orders->map(function ($o) use (&$total) {
+            if (in_array($o->status, ReportStats::PURCHASE_STATUSES, true)) {
+                $total += $o->total();
+            }
+
+            return [$o->number, $o->created_at->format('Y-m-d'), $o->supplier->name, __(ucfirst($o->status)), $o->items->count(), number_format($o->total(), 2)];
+        })->all();
+
+        return [
+            'title' => __('Purchases summary'),
+            'headings' => [__('Number'), __('Date'), __('Supplier'), __('Status'), __('Items'), __('Total')],
+            'rows' => $rows,
+            'footer' => [__('Total (excluding drafts and cancelled)'), '', '', '', '', number_format($total, 2)],
+        ];
+    }
+
+    private static function returns(array $f): array
+    {
+        [$from, $to] = self::range($f);
+        $returns = \App\Models\ReturnOrder::with(['customer', 'supplier'])->whereBetween('returned_at', [$from->toDateString(), $to->toDateString()])->latest('returned_at')->limit(self::MAX_ROWS)->get();
+        $total = 0;
+        $rows = $returns->map(function ($r) use (&$total) {
+            if ($r->status === 'completed') {
+                $total += (float) $r->total;
+            }
+
+            return [$r->number, $r->returned_at->format('Y-m-d'), $r->isSales() ? __('Sales return') : __('Purchase return'), $r->partyName(),
+                $r->settlement === 'credit' ? __('Credit note') : __('Refund'), __(ucfirst($r->status)), number_format((float) $r->total, 2)];
+        })->all();
+
+        return [
+            'title' => __('Returns summary'),
+            'headings' => [__('Number'), __('Date'), __('Type'), __('Customer / Supplier'), __('Settlement'), __('Status'), __('Total')],
+            'rows' => $rows,
+            'footer' => [__('Total completed'), '', '', '', '', '', number_format($total, 2)],
         ];
     }
 }
