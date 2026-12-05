@@ -1,4 +1,12 @@
 <x-page :title="$title" width="max-w-6xl">
+    @if (count($kpis))
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            @foreach ($kpis as $k)
+                <x-kpi :label="$k[0]" :value="$k[1]" :unit="$k[2] ?? null" :icon="$k[3] ?? 'cube'" :tone="$k[4] ?? 'indigo'" />
+            @endforeach
+        </div>
+    @endif
+
     @if ($canManage)
         <div class="card p-5">
             <h3 class="font-semibold mb-4">{{ $editingId ? __('Edit') : __('New') }}</h3>

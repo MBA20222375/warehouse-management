@@ -1,9 +1,9 @@
 @php
 $roleMeta = [
-    'admin' => ['crown' => 'key', 'desc' => 'Full access to everything', 'pill' => 'bg-indigo-50 text-indigo-700', 'icon' => 'key'],
-    'manager' => ['desc' => 'Manage catalog, orders, stocktakes and reports', 'pill' => 'bg-blue-50 text-blue-700', 'icon' => 'users'],
-    'storekeeper' => ['desc' => 'Stock movements, receiving and dispatch', 'pill' => 'bg-amber-50 text-amber-700', 'icon' => 'cube'],
-    'viewer' => ['desc' => 'Read-only access', 'pill' => 'bg-slate-100 text-slate-600', 'icon' => 'eye'],
+    'admin' => ['crown' => 'key', 'desc' => __('Full access to everything'), 'pill' => 'bg-indigo-50 text-indigo-700', 'icon' => 'key'],
+    'manager' => ['desc' => __('Manage catalog, orders, stocktakes and reports'), 'pill' => 'bg-blue-50 text-blue-700', 'icon' => 'users'],
+    'storekeeper' => ['desc' => __('Stock movements, receiving and dispatch'), 'pill' => 'bg-amber-50 text-amber-700', 'icon' => 'cube'],
+    'viewer' => ['desc' => __('Read-only access'), 'pill' => 'bg-slate-100 text-slate-600', 'icon' => 'eye'],
 ];
 @endphp
 <x-page :title="__('Users & permissions')" :crumbs="[__('Settings')]">

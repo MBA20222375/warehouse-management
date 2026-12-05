@@ -29,6 +29,16 @@ class Suppliers extends Crud
         return [[__('Name'), 'name'], [__('Contact person'), 'contact_name'], [__('Phone'), 'phone'], [__('Email'), 'email'], [__('Products'), 'products_count']];
     }
 
+    protected function kpis(): array
+    {
+        return [
+            [__('Total suppliers'), Supplier::count(), null, 'truck', 'indigo'],
+            [__('Active'), Supplier::where('is_active', true)->count(), null, 'check-circle', 'green'],
+            [__('Balance due'), \App\Models\Setting::money((float) Supplier::sum('credit_balance'), false), null, 'banknotes', 'orange'],
+            [__('Purchase orders'), \App\Models\PurchaseOrder::count(), null, 'clipboard-document-list', 'purple'],
+        ];
+    }
+
     protected function searchColumns(): array { return ['name', 'contact_name', 'phone', 'email']; }
 
     protected function deleteBlockedReason(Model $model): ?string
