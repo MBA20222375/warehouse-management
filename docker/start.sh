@@ -11,4 +11,4 @@ fi
 php artisan package:discover --ansi
 php artisan migrate --seed --force
 php artisan storage:link 2>/dev/null || true
-exec php -S 0.0.0.0:${PORT:-8000} -t public vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php
+exec php -S 0.0.0.0:${PORT:-8000} -t public docker/router.php
