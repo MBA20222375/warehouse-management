@@ -16,7 +16,7 @@ RUN chmod +x /usr/local/bin/install-php-extensions \
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 WORKDIR /app
 COPY . .
-RUN composer install --no-dev --optimize-autoloader --no-interaction --no-scripts
+RUN composer install --optimize-autoloader --no-interaction --no-scripts
 COPY --from=assets /app/public/build ./public/build
 RUN chmod +x docker/start.sh
 ENV COMPOSER_ALLOW_SUPERUSER=1 APP_ENV=production APP_DEBUG=false DB_CONNECTION=sqlite LOG_CHANNEL=stderr
