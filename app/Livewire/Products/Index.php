@@ -57,6 +57,12 @@ class Index extends Component
         return view('livewire.products.index', [
             'products' => $products,
             'categories' => Category::orderBy('name')->get(['id', 'name']),
+            'stats' => [
+                'total' => Product::count(),
+                'value' => (float) Product::sum(\Illuminate\Support\Facades\DB::raw('stock * cost')),
+                'low' => Product::lowStock()->count(),
+                'out' => Product::where('stock', '<=', 0)->count(),
+            ],
         ]);
     }
 }

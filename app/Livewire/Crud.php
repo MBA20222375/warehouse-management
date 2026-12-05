@@ -42,6 +42,12 @@ abstract class Crud extends Component
         return [];
     }
 
+    /** @return array<int, array{0: string, 1: mixed, 2?: string|null, 3?: string, 4?: string}> */
+    protected function kpis(): array
+    {
+        return [];
+    }
+
     protected function searchColumns(): array
     {
         return ['name'];
@@ -155,6 +161,7 @@ abstract class Crud extends Component
             'fields' => $this->fields(),
             'columns' => $this->columns(),
             'canManage' => auth()->user()->can($this->permission().'.manage'),
+            'kpis' => $this->kpis(),
         ]);
     }
 }

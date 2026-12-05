@@ -5,6 +5,13 @@
         @endcan
     </x-slot>
 
+    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <x-kpi :label="__('Total products')" :value="$stats['total']" :unit="__('products')" icon="cube" tone="indigo" />
+        <x-kpi :label="__('Current stock value')" :value="\App\Models\Setting::money($stats['value'], false)" icon="banknotes" tone="purple" />
+        <x-kpi :label="__('Low stock')" :value="$stats['low']" :unit="__('products')" icon="exclamation-triangle" tone="amber" />
+        <x-kpi :label="__('Out of stock')" :value="$stats['out']" :unit="__('products')" icon="archive-box" tone="red" />
+    </div>
+
     <div class="flex flex-wrap gap-3 items-center">
         <input wire:model.live.debounce.300ms="search" type="text" placeholder="{{ __('Search name, SKU or barcode...') }}" class="input w-72">
         <select wire:model.live="category" class="input w-48">

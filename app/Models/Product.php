@@ -75,7 +75,7 @@ class Product extends Model
 
     public function unitLabel(): string
     {
-        return $this->unitOfMeasure?->symbol ?? $this->unit;
+        return $this->unitOfMeasure?->name ?? $this->unit;
     }
 
     public function isLowStock(): bool
