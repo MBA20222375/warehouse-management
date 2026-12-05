@@ -1,6 +1,19 @@
-# Warehouse Manager
+# Warehouse Manager | نظام إدارة المخازن
 
-A full warehouse management system (WMS) built with **Laravel 13**, **Livewire 3** and Tailwind CSS. English and Arabic (RTL), role-based access, REST API.
+Inventory and warehouse management system with an Arabic (RTL) and English interface. It tracks stock per warehouse, bin and batch, handles purchase and sales orders, transfers, stocktakes and reports, and exposes a REST API.
+
+**Live demo:** https://warehouse-management-production-d947663b.up.railway.app
+
+Demo login: `admin@example.com` / `password` (the demo data is fake and resets on redeploy).
+
+![Dashboard, live demo](docs/screenshots/live-demo-dashboard.png)
+
+## Tech stack
+
+- PHP 8.3+, **Laravel 13**, **Livewire 3**, Tailwind CSS
+- Database: SQLite by default, MySQL supported by changing `DB_CONNECTION` in `.env`
+- Laravel Sanctum for API tokens, mPDF for Arabic-capable PDF export
+- Docker image for deployment
 
 ## Features
 
