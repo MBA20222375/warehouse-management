@@ -38,6 +38,15 @@ class LoginForm extends Form
             ]);
         }
 
+        if (! Auth::user()->is_active) {
+            Auth::logout();
+            RateLimiter::hit($this->throttleKey());
+
+            throw ValidationException::withMessages([
+                'form.email' => __('This account is disabled. Contact an administrator.'),
+            ]);
+        }
+
         RateLimiter::clear($this->throttleKey());
     }
 

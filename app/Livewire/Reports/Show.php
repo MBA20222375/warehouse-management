@@ -5,6 +5,7 @@ namespace App\Livewire\Reports;
 use App\Models\Warehouse;
 use App\Support\Reports;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Url;
 use Livewire\Component;
 
 #[Layout('layouts.app')]
@@ -14,8 +15,10 @@ class Show extends Component
 
     public string $warehouse_id = '';
 
+    #[Url]
     public string $from = '';
 
+    #[Url]
     public string $to = '';
 
     public string $movementType = '';
