@@ -94,7 +94,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('activity', ActivityIndex::class)->name('activity.index');
 
     Route::get('users', UsersIndex::class)->middleware('can:users.manage')->name('users.index');
-    Route::get('api-tokens', TokensIndex::class)->name('tokens.index');
+    Route::get('api-tokens', TokensIndex::class)->middleware('can:api.use')->name('tokens.index');
 });
 
 Route::view('profile', 'profile')

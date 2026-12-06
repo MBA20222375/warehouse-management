@@ -22,26 +22,48 @@ use App\Services\StockService;
 use App\Services\StocktakeService;
 use App\Services\TransferService;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Str;
 
 class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
+        // The demo password comes from DEMO_SEED_PASSWORD. Without it, or with one
+        // shorter than 12 characters, every account gets a random password, so this
+        // public repo never ships a working credential.
+        $demoPassword = (string) env('DEMO_SEED_PASSWORD', '');
+        if ($demoPassword !== '' && strlen($demoPassword) < 12) {
+            $this->command?->warn('DEMO_SEED_PASSWORD is shorter than 12 characters, so the demo accounts keep random passwords.');
+            $demoPassword = '';
+        }
+
+        // Seeding a second time would duplicate every order, so an existing database
+        // only gets the admin login re-synced with DEMO_SEED_PASSWORD.
+        if (User::exists()) {
+            if ($demoPassword !== '') {
+                User::where('email', 'admin@example.com')->first()?->forceFill(['password' => $demoPassword])->save();
+            }
+
+            return;
+        }
+
         $stock = app(StockService::class);
 
         mt_srand(2026);
         $ar = app()->getLocale() === 'ar';
         $t = fn (string $en, string $arabic) => $ar ? $arabic : $en;
 
-        // Users: the first four are the demo logins (password "password"), the rest fill the users page.
+        // Users: the first four are the demo logins, the rest fill the users page.
+        $password = fn () => $demoPassword !== '' ? $demoPassword : Str::random(40);
+
         $users = [];
         foreach ([[$t('Admin', 'أحمد محمد'), 'admin@example.com', 'admin'], [$t('Mona Manager', 'منى عادل'), 'manager@example.com', 'manager'],
             [$t('Karim Storekeeper', 'كريم حسن'), 'storekeeper@example.com', 'storekeeper'], [$t('Vera Viewer', 'فيرا سمير'), 'viewer@example.com', 'viewer']] as [$n, $e, $r]) {
-            $users[$r] = User::factory()->create(['name' => $n, 'email' => $e, 'password' => bcrypt('password'), 'role' => $r, 'last_login_at' => now()->subHours(rand(1, 30))]);
+            $users[$r] = User::factory()->create(['name' => $n, 'email' => $e, 'password' => $password(), 'role' => $r, 'last_login_at' => now()->subHours(rand(1, 30))]);
         }
         foreach ([['Sara Ahmed', 'سارة أحمد', 'manager', true], ['Omar Mostafa', 'عمر مصطفى', 'storekeeper', true], ['Yaser Khaled', 'ياسر خالد', 'storekeeper', true],
             ['Maha Ibrahim', 'مها إبراهيم', 'viewer', false], ['Yousef Nasser', 'يوسف ناصر', 'storekeeper', true], ['Norhan Hassan', 'نورهان حسن', 'viewer', true]] as $i => [$en, $arn, $role, $active]) {
-            User::factory()->create(['name' => $t($en, $arn), 'email' => str($en)->slug().'@example.com', 'password' => bcrypt('password'), 'role' => $role, 'is_active' => $active, 'last_login_at' => now()->subDays($i + 1)->subMinutes(rand(0, 600))]);
+            User::factory()->create(['name' => $t($en, $arn), 'email' => str($en)->slug().'@example.com', 'password' => $password(), 'role' => $role, 'is_active' => $active, 'last_login_at' => now()->subDays($i + 1)->subMinutes(rand(0, 600))]);
         }
         $admin = $users['admin'];
         auth()->login($admin); // so the activity log records who seeded

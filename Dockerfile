@@ -13,6 +13,8 @@ RUN chmod +x /usr/local/bin/install-php-extensions \
     && install-php-extensions gd zip bcmath intl pdo_sqlite mbstring \
     && apt-get update && apt-get install -y --no-install-recommends git unzip \
     && rm -rf /var/lib/apt/lists/*
+# Do not advertise the PHP version in responses.
+RUN echo 'expose_php=Off' > /usr/local/etc/php/conf.d/zz-security.ini
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 WORKDIR /app
 COPY . .

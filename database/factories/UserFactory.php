@@ -35,6 +35,22 @@ class UserFactory extends Factory
     }
 
     /**
+     * role and is_active are not mass-assignable on the model, so the factory
+     * writes them directly after building the model.
+     */
+    public function newModel(array $attributes = [])
+    {
+        $model = parent::newModel($attributes);
+
+        $guarded = array_intersect_key($attributes, array_flip(['role', 'is_active']));
+        if ($guarded !== []) {
+            $model->forceFill($guarded);
+        }
+
+        return $model;
+    }
+
+    /**
      * Indicate that the model's email address should be unverified.
      */
     public function unverified(): static

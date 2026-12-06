@@ -5,9 +5,7 @@ use Illuminate\Support\Facades\Route;
 use Livewire\Volt\Volt;
 
 Route::middleware('guest')->group(function () {
-    Volt::route('register', 'pages.auth.register')
-        ->name('register');
-
+    // Registration is closed: this is a demo app, so nobody self-serves an account.
     Volt::route('login', 'pages.auth.login')
         ->name('login');
 

@@ -21,7 +21,6 @@
                     <a href="{{ route('dashboard') }}" class="px-6 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700">Dashboard</a>
                 @else
                     <a href="{{ route('login') }}" class="px-6 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700">Log in</a>
-                    <a href="{{ route('register') }}" class="px-6 py-3 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">Register</a>
                 @endauth
             </div>
         </div>

@@ -99,7 +99,8 @@ class Index extends Component
             return;
         }
 
-        $user->update(['role' => $role]);
+        // role is not mass-assignable, so it is set explicitly here.
+        $user->forceFill(['role' => $role])->save();
         session()->flash('status', __('Role updated for :name.', ['name' => $user->name]));
     }
 
@@ -142,7 +143,8 @@ class Index extends Component
                 return;
             }
 
-            $user->fill(['name' => $data['name'], 'email' => $data['email'], 'role' => $data['newRole'], 'is_active' => $this->isActive]);
+            $user->fill(['name' => $data['name'], 'email' => $data['email']]);
+            $user->forceFill(['role' => $data['newRole'], 'is_active' => $this->isActive]);
             if ($data['password']) {
                 $user->password = $data['password'];
             }
@@ -167,8 +169,8 @@ class Index extends Component
         ]);
 
         User::create([
-            'name' => $data['name'], 'email' => $data['email'], 'password' => $data['password'], 'role' => $data['newRole'],
-        ])->forceFill(['email_verified_at' => now()])->save();
+            'name' => $data['name'], 'email' => $data['email'], 'password' => $data['password'],
+        ])->forceFill(['role' => $data['newRole'], 'email_verified_at' => now()])->save();
 
         $this->reset(['name', 'email', 'password']);
         session()->flash('status', __('User created.'));
@@ -181,7 +183,7 @@ class Index extends Component
 
             return;
         }
-        $user->update(['is_active' => ! $user->is_active]);
+        $user->forceFill(['is_active' => ! $user->is_active])->save();
     }
 
     public function delete(User $user): void
