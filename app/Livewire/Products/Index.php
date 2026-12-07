@@ -19,6 +19,16 @@ class Index extends Component
 
     public string $category = '';
 
+    /**
+     * Livewire calls booted() on every request, including a component
+     * update, so a permission taken away stops working straight away
+     * instead of when the page is reloaded.
+     */
+    public function booted(): void
+    {
+        abort_unless(auth()->user()->can('catalog.view'), 403);
+    }
+
     public function mount(): void
     {
         abort_unless(auth()->user()->can('catalog.view'), 403);

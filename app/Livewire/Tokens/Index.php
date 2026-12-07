@@ -12,6 +12,16 @@ class Index extends Component
 
     public ?string $plainToken = null;
 
+    /**
+     * Livewire calls booted() on every request, including a component
+     * update, so a permission taken away stops working straight away
+     * instead of when the page is reloaded.
+     */
+    public function booted(): void
+    {
+        abort_unless(auth()->user()->can('api.use'), 403);
+    }
+
     public function mount(): void
     {
         abort_unless(auth()->user()->can('api.use'), 403);

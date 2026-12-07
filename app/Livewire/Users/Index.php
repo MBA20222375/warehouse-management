@@ -38,6 +38,16 @@ class Index extends Component
     /** @var array<string, array<string, bool>> role => permission => allowed (editable roles only) */
     public array $matrix = [];
 
+    /**
+     * Livewire calls booted() on every request, including a component
+     * update, so a permission taken away stops working straight away
+     * instead of when the page is reloaded.
+     */
+    public function booted(): void
+    {
+        abort_unless(auth()->user()->can('users.manage'), 403);
+    }
+
     public function mount(): void
     {
         abort_unless(auth()->user()->can('users.manage'), 403);

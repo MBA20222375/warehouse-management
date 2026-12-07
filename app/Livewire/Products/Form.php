@@ -56,6 +56,16 @@ class Form extends Component
 
     public string $opening_expiry = '';
 
+    /**
+     * Livewire calls booted() on every request, including a component
+     * update, so a permission taken away stops working straight away
+     * instead of when the page is reloaded.
+     */
+    public function booted(): void
+    {
+        abort_unless(auth()->user()->can('catalog.manage'), 403);
+    }
+
     public function mount(?Product $product = null): void
     {
         abort_unless(auth()->user()->can('catalog.manage'), 403);

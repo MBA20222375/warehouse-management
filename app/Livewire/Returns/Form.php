@@ -27,6 +27,16 @@ class Form extends Component
     /** @var array<int, array{item_id: int, name: string, max: int, quantity: int|string, price: float, batch_id: int|string|null, needs_batch: bool}> */
     public array $lines = [];
 
+    /**
+     * Livewire calls booted() on every request, including a component
+     * update, so a permission taken away stops working straight away
+     * instead of when the page is reloaded.
+     */
+    public function booted(): void
+    {
+        abort_unless(auth()->user()->can('returns.manage'), 403);
+    }
+
     public function mount(): void
     {
         abort_unless(auth()->user()->can('returns.manage'), 403);
