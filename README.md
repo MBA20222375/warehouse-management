@@ -4,7 +4,7 @@ Inventory and warehouse management system with an Arabic (RTL) and English inter
 
 **Live demo:** https://warehouse-management-production-d947663b.up.railway.app
 
-Demo login: `admin@example.com` / `password` (the demo data is fake and resets on redeploy).
+Demo login: `admin@example.com` / `WarehouseDemo2026` (the demo data is fake and resets on redeploy).
 
 ![Dashboard, live demo](docs/screenshots/live-demo-dashboard.png)
 
@@ -93,7 +93,7 @@ npm run build
 php artisan serve
 ```
 
-Demo logins (password `password`): `admin@example.com`, `manager@example.com`, `storekeeper@example.com`, `viewer@example.com`.
+Demo logins (password `WarehouseDemo2026`): `admin@example.com`, `manager@example.com`, `storekeeper@example.com`, `viewer@example.com`.
 
 The seeder creates 3 warehouses with bins, units, 18 products with batches (including an expired lot), purchase and sales orders, a transfer, an adjustment, stocktakes and back-dated movements.
 
@@ -104,7 +104,7 @@ Scheduler: run `php artisan schedule:work` (or a cron for `schedule:run`) so `wa
 ```bash
 TOKEN=$(curl -s -X POST localhost:8000/api/v1/login \
   -H 'Accept: application/json' \
-  -d email=admin@example.com -d password=password -d device_name=cli | jq -r .token)
+  -d email=admin@example.com -d password=WarehouseDemo2026 -d device_name=cli | jq -r .token)
 curl -H "Authorization: Bearer $TOKEN" -H 'Accept: application/json' localhost:8000/api/v1/products/lookup/EL-001
 ```
 
