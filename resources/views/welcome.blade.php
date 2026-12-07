@@ -23,6 +23,11 @@
                     <a href="{{ route('login') }}" class="px-6 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700">Log in</a>
                 @endauth
             </div>
+            <div class="mt-8 rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm text-gray-700">
+                <span class="font-semibold">Live demo login</span> &mdash; email
+                <code class="font-mono">admin@example.com</code> &middot; password
+                <code class="font-mono">WarehouseDemo2026</code>
+            </div>
         </div>
     </div>
 </body>
