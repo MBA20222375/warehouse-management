@@ -20,7 +20,8 @@ class ExpiryNotification extends Notification
             'message' => __(':expiring batches expire soon and :expired have already expired.', [
                 'expiring' => $this->expiringCount, 'expired' => $this->expiredCount,
             ]),
-            'url' => route('reports.show', 'expiry'),
+            // Relative, so the link keeps working on whatever host the app is served from.
+            'url' => route('reports.show', 'expiry', absolute: false),
         ];
     }
 }

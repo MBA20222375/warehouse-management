@@ -19,11 +19,19 @@
         </div>
         <ul class="divide-y divide-slate-100">
             @forelse ($items as $n)
-                @php $type = $n->data['type'] ?? ''; @endphp
+                @php
+                    $type = $n->data['type'] ?? '';
+                    $link = $n->data['url'] ?? '#';
+                    // Notifications stored before this fix hold an absolute URL built
+                    // without a request host, which pointed at localhost. Keep the path.
+                    if (str_starts_with($link, 'http')) {
+                        $link = parse_url($link, PHP_URL_PATH) ?: '/';
+                    }
+                @endphp
                 <li wire:key="n-{{ $n->id }}" class="flex items-start gap-4 px-5 py-4 {{ $n->read_at ? '' : 'bg-indigo-50/40' }}">
                     <span class="kpi-tile !h-11 !w-11 {{ $type === 'expiry' ? 'bg-orange-50 text-orange-500' : 'bg-amber-50 text-amber-500' }}"><x-icon :name="$type === 'expiry' ? 'clock' : 'exclamation-triangle'" class="h-5 w-5" /></span>
                     <div class="flex-1 min-w-0">
-                        <a href="{{ $n->data['url'] ?? '#' }}" wire:click="markRead('{{ $n->id }}')" class="text-sm font-medium text-slate-800 hover:text-indigo-600">{{ $n->data['message'] ?? '' }}</a>
+                        <a href="{{ $link }}" wire:click="markRead('{{ $n->id }}')" class="text-sm font-medium text-slate-800 hover:text-indigo-600">{{ $n->data['message'] ?? '' }}</a>
                         <p class="text-xs text-slate-400 mt-1">{{ $n->created_at->diffForHumans() }} · {{ $n->created_at->format('Y-m-d H:i') }}</p>
                     </div>
                     @unless ($n->read_at)<span class="mt-2 h-2 w-2 rounded-full bg-indigo-500"></span>@endunless

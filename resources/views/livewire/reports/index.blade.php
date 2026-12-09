@@ -2,7 +2,7 @@
 <x-page :title="__('Reports')">
     <x-slot name="actions">
         <div class="hidden sm:flex items-center gap-2 text-sm text-slate-500 card px-3 py-2"><x-icon name="calendar-days" class="h-4 w-4" />{{ __('From') }} {{ $from }} {{ __('to') }} {{ $to }}</div>
-        @if ($canExport)<a href="{{ route('reports.export', ['sales', 'csv']) }}?{{ $query }}" class="btn-primary"><x-icon name="arrow-down-tray" class="h-4 w-4" />{{ __('Export report') }}</a>@endif
+        @if ($canExport)<a href="{{ route('reports.export', [$reportType ?: 'sales', 'csv']) }}?{{ $query }}" class="btn-primary"><x-icon name="arrow-down-tray" class="h-4 w-4" />{{ __('Export report') }}</a>@endif
     </x-slot>
 
     <div class="grid grid-cols-1 xl:grid-cols-[1fr_270px] gap-4 items-start">

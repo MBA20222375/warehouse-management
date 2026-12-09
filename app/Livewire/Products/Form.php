@@ -89,6 +89,10 @@ class Form extends Component
             $this->track_batches = $product->track_batches;
             $this->has_expiry = $product->has_expiry;
             $this->is_active = $product->is_active;
+        } else {
+            // The unit label is free text stored on the product, so a new product
+            // should start with the label in the interface language, not "piece".
+            $this->unit = __('piece');
         }
     }
 

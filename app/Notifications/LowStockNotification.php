@@ -22,7 +22,8 @@ class LowStockNotification extends Notification
             'message' => __(':name is low on stock (:stock left, minimum :min).', [
                 'name' => $this->product->name, 'stock' => $this->product->stock, 'min' => $this->product->reorder_level,
             ]),
-            'url' => route('products.edit', $this->product),
+            // Relative, so the link keeps working on whatever host the app is served from.
+            'url' => route('products.edit', $this->product, absolute: false),
         ];
     }
 }

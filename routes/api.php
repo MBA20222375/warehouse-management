@@ -3,7 +3,10 @@
 use App\Http\Controllers\Api;
 use Illuminate\Support\Facades\Route;
 
-Route::prefix('v1')->group(function () {
+// Route names are prefixed so the API never shadows a web route name:
+// without this, route('products.index') resolved to /api/v1/products and every
+// "products" link and post-save redirect in the UI landed on JSON.
+Route::prefix('v1')->name('api.')->group(function () {
     Route::post('login', [Api\AuthController::class, 'login'])->middleware('throttle:10,1');
 
     Route::middleware(['auth:sanctum', 'can:api.use'])->group(function () {
