@@ -617,5 +617,6 @@
     "vs previous period": "مقارنة بالفترة السابقة",
     "warehouses": "مخازن",
     "you": "أنت",
-    "piece": "قطعة"
+    "piece": "قطعة",
+    ":count product selected|:count products selected": ":count منتج محدد|:count منتجات محددة"
 }

@@ -15,7 +15,7 @@
             <x-field :label="__('Copies per product')"><input wire:model.live="copies" type="number" min="1" max="100" class="input w-28"></x-field>
             <label class="flex items-center gap-2 text-sm pb-2"><input wire:model.live="showPrice" type="checkbox" class="rounded border-gray-300"> {{ __('Show price') }}</label>
             <button type="button" onclick="window.print()" class="btn-primary" @disabled(! count($selected))>{{ __('Print labels') }}</button>
-            <p class="text-sm text-gray-500">{{ count($selected) }} {{ __('products selected') }}</p>
+            <p class="text-sm text-gray-500">{{ trans_choice(':count product selected|:count products selected', count($selected)) }}</p>
         </div>
     </div>
 
