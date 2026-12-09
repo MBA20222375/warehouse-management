@@ -57,7 +57,7 @@ html.dark .card, html.dark .border-slate-200, html.dark .border-slate-200\/80, h
 html.dark .input, html.dark select, html.dark input, html.dark textarea { background: #0f1630; border-color: #243052; color: #e2e8f0; }
 html.dark .btn-secondary, html.dark .icon-btn, html.dark .pg-btn { background: #0f1630; border-color: #243052; color: #cbd5e1; }
 html.dark table thead, html.dark .bg-slate-50, html.dark .bg-slate-50\/80, html.dark .bg-gray-50 { background: #0f1630; }
-html.dark .text-slate-800, html.dark .text-slate-700, html.dark .td, html.dark .card-title, html.dark .text-gray-800 { color: #e2e8f0; }
+html.dark .text-slate-900, html.dark .text-slate-800, html.dark .text-slate-700, html.dark .td, html.dark .card-title, html.dark .text-gray-800 { color: #e2e8f0; }
 html.dark .th, html.dark .text-slate-600, html.dark .text-slate-500, html.dark .text-gray-500 { color: #94a3b8; }
 html.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]), html.dark .divide-gray-100 > :not([hidden]) ~ :not([hidden]) { border-color: #243052; }
 
